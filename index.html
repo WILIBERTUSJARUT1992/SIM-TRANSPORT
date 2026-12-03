@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Template SIM - KAP 2 Estate</title>
+<style>
+  :root { --ink:#222; --line:#555; --blue:#244061; --pale:#eaf2f8; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:20px; background:#eef1f4; color:var(--ink); font:14px Arial,sans-serif; }
+  .toolbar { max-width:900px; margin:0 auto 16px; display:flex; gap:8px; flex-wrap:wrap; }
+  button { border:0; border-radius:6px; padding:10px 16px; background:var(--blue); color:white; cursor:pointer; font-weight:600; }
+  button.secondary { background:#5e6873; }
+  .sheet { width:min(100%,800px); min-height:1050px; margin:0 auto 24px; padding:28px 34px; background:white; box-shadow:0 2px 12px #0002; }
+  .company { text-align:center; color:var(--blue); font-size:19px; font-weight:bold; padding:10px; border:1px solid var(--line); background:var(--pale); }
+  h1 { text-align:center; font-size:18px; margin:18px 0 8px; }
+  .unit { margin:8px 0 16px; font-weight:bold; }
+  .meta { display:grid; grid-template-columns:1fr 1fr; gap:7px 24px; margin-bottom:18px; }
+  .field { display:grid; grid-template-columns:145px 1fr; align-items:end; gap:8px; min-height:28px; }
+  .field input, .line-input { width:100%; border:0; border-bottom:1px dotted #555; padding:4px 3px; outline:none; font:inherit; background:transparent; }
+  table { width:100%; border-collapse:collapse; margin:14px 0 24px; }
+  th,td { border:1px solid var(--line); padding:8px 5px; text-align:center; height:34px; }
+  th { background:var(--pale); font-weight:bold; }
+  td input { width:100%; min-width:0; border:0; outline:none; text-align:center; font:inherit; background:transparent; }
+  tfoot td { font-weight:bold; background:var(--pale); }
+  .signatures { display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:12px; margin-top:28px; text-align:center; }
+  .signbox { border:1px solid var(--line); min-height:145px; padding:8px; display:flex; flex-direction:column; justify-content:space-between; }
+  .signspace { min-height:75px; }
+  .signbox input { border:0; border-bottom:1px dotted #555; width:100%; text-align:center; padding:4px; }
+  .docmeta { display:flex; justify-content:space-between; gap:12px; margin-top:18px; font-size:12px; }
+  .exit-fields { display:grid; grid-template-columns:190px 1fr; gap:10px 14px; margin-top:22px; }
+  .exit-fields label { padding:5px 0; }
+  .exit-fields input { border:0; border-bottom:1px dotted #555; padding:5px; font:inherit; outline:none; min-width:0; }
+  .two-sign { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:28px; text-align:center; }
+  .approval { margin:26px auto 12px; width:65%; border:1px solid var(--line); text-align:center; padding:10px; min-height:145px; }
+  .notes { border:1px solid var(--line); padding:10px; margin-top:22px; font-size:12px; line-height:1.5; }
+  .muted { color:#555; font-size:12px; }
+  @media(max-width:600px) {
+    body { padding:8px; }
+    .sheet { padding:18px 12px; min-height:auto; }
+    .meta { grid-template-columns:1fr; }
+    .field { grid-template-columns:125px 1fr; }
+    .signatures { grid-template-columns:1fr; }
+    .exit-fields { grid-template-columns:130px 1fr; }
+    table { font-size:11px; }
+    th,td { padding:5px 2px; }
+  }
+  @media print {
+    body { padding:0; background:white; }
+    .toolbar { display:none; }
+    .sheet { width:100%; min-height:0; margin:0; padding:12mm; box-shadow:none; page-break-after:always; }
+    .sheet:last-child { page-break-after:auto; }
+    input { color:#000; }
+    @page { size:A4; margin:8mm; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button onclick="window.print()">Cetak / Simpan PDF</button>
+  <button class="secondary" onclick="addRow()">Tambah Blok Manual</button>
+  <button class="secondary" onclick="clearForm()">Kosongkan Form</button>
+</div>
+
+<section class="sheet">
+  <div class="company">PT. KAHAYAN AGRO PLANTATION</div>
+  <h1>SURAT IZIN MUAT</h1>
+  <div class="unit">Unit : KAP 2 Estate</div>
+  <div class="meta">
+    <div class="field"><span>Nomor</span><input placeholder="Nomor surat"></div>
+    <div class="field"><span>Tanggal Muat</span><input type="date"></div>
+    <div class="field"><span>No. Kendaraan</span><input placeholder="Nomor polisi"></div>
+    <div class="field"><span>Tanggal Selesai</span><input type="date"></div>
+    <div class="field"><span>Supir</span><input placeholder="Nama supir"></div>
+    <div class="field"><span>Kenek</span><input placeholder="Nama kenek"></div>
+  </div>
+
+  <table id="muatTable">
+    <thead><tr>
+      <th>Divisi</th><th>Tahun Tanam</th><th>Blok (isi manual)</th><th>Janjang</th>
+      <th>Taksiran<br>(Comidle)</th><th>Total<br>(Kg)</th><th>Keterangan</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><input placeholder="Divisi"></td><td><input placeholder="Tahun"></td><td><input placeholder="No. Blok"></td>
+        <td><input type="number" min="0" class="sum-jjg" oninput="calculate()"></td>
+        <td><input type="number" min="0" step="0.01" class="sum-com" oninput="calculate()"></td>
+        <td><input type="number" min="0" step="0.01" class="sum-kg" oninput="calculate()"></td>
+        <td><input></td>
+      </tr>
+    </tbody>
+    <tfoot><tr><td colspan="3">TOTAL</td><td id="totalJjg">0</td><td id="totalCom">0.00</td><td id="totalKg">0.00</td><td></td></tr></tfoot>
+  </table>
+
+  <div class="signatures">
+    <div class="signbox"><strong>Estate Manager</strong><div class="signspace"></div><input placeholder="Nama"></div>
+    <div class="signbox"><strong>Field Assistant</strong><div class="signspace"></div><input placeholder="Nama"></div>
+    <div class="signbox"><strong>Driver</strong><div class="signspace"></div><input placeholder="Nama"></div>
+  </div>
+  <div class="docmeta">
+    <span>No. Dokumen: __________________</span><span>No. Revisi: ______</span><span>Tgl. Berlaku: __________</span>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="company">PT. KAHAYAN AGRO PLANTATION</div>
+  <div class="unit" style="text-align:center;margin-top:12px">KAP 2 - ESTATE</div>
+  <h1>SURAT IJIN KELUAR BUAH</h1>
+  <div class="field"><span>No.</span><input placeholder="SIKB/KAP2-Est/____/20____"></div>
+
+  <div class="exit-fields">
+    <label>Tanggal</label><input type="date">
+    <label>Pengangkutan</label><input placeholder="Contoh: TBS">
+    <label>Jenis Kendaraan</label><input placeholder="Contoh: Rental / HD">
+    <label>No. Polisi</label><input placeholder="Nomor polisi">
+    <label>Asal Muatan / Tujuan</label><input placeholder="Contoh: Divisi / KAP II / SGM Mill">
+    <label>Jumlah Tandan</label><input type="number" min="0" placeholder="Jumlah janjang">
+    <label>Comidle</label><input placeholder="Contoh: 10,92 / 10,04">
+    <label>Tonage</label><input type="number" min="0" step="0.001" placeholder="Tonase">
+  </div>
+
+  <div class="two-sign">
+    <div class="signbox"><strong>Nama Supir</strong><div class="signspace"></div><input placeholder="Nama supir"></div>
+    <div class="signbox"><strong>Tanda Tangan</strong><div class="signspace"></div><input placeholder="Tanda tangan / paraf"></div>
+  </div>
+  <div class="approval">
+    <strong>Dikeluarkan Oleh,</strong>
+    <div class="signspace"></div>
+    <strong>Estate Manager</strong><br>
+    <input placeholder="Nama terang" style="width:80%;margin-top:8px;text-align:center;border:0;border-bottom:1px dotted #555">
+  </div>
+  <div class="exit-fields" style="margin-top:15px">
+    <label>Tanggal</label><input type="date">
+    <label>Jam</label><input type="time">
+    <label>Cap / Tanda</label><input>
+    <label>Nama Terang</label><input>
+  </div>
+  <div class="notes"><strong>Catatan:</strong><br>
+    - Surat ini berlaku untuk 1 x jalan.<br>
+    - Sekembalinya surat ini harus diserahkan kepada Assistant Divisi yang bersangkutan.<br>
+    - Diisi oleh petugas palang kebun yang dilalui.
+  </div>
+</section>
+
+<script>
+function calculate() {
+  const sum = cls => [...document.querySelectorAll('.' + cls)]
+    .reduce((n, el) => n + (Number(el.value) || 0), 0);
+  document.getElementById('totalJjg').textContent = sum('sum-jjg').toLocaleString('id-ID');
+  document.getElementById('totalCom').textContent = sum('sum-com').toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('totalKg').textContent = sum('sum-kg').toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function addRow() {
+  const tbody = document.querySelector('#muatTable tbody');
+  const tr = tbody.insertRow();
+  tr.innerHTML = `<td><input placeholder="Divisi"></td><td><input placeholder="Tahun"></td><td><input placeholder="No. Blok"></td>
+    <td><input type="number" min="0" class="sum-jjg" oninput="calculate()"></td>
+    <td><input type="number" min="0" step="0.01" class="sum-com" oninput="calculate()"></td>
+    <td><input type="number" min="0" step="0.01" class="sum-kg" oninput="calculate()"></td>
+    <td><input></td>`;
+}
+function clearForm() {
+  if (!confirm('Kosongkan semua isian pada formulir?')) return;
+  document.querySelectorAll('input').forEach(el => el.value = '');
+  calculate();
+}
+</script>
+</body>
+</html>
